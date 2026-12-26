@@ -1,0 +1,95 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cyclecount
+      POSTGRES_USER: cyclecount
+      POSTGRES_PASSWORD: cyclecount
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyclecount -d cyclecount"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cyclecount
+      SPRING_DATASOURCE_USERNAME: cyclecount
+      SPRING_DATASOURCE_PASSWORD: cyclecount
+      UPLOAD_DIR: /tmp/cyclecount-uploads
+    volumes:
+      - ./workspace/backend:/workspace-src:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 15s
+
+  frontend-builder:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      target: builder
+    environment:
+      OUT_DIR: /dist
+    volumes:
+      - ./workspace/frontend:/workspace-src:ro
+      - frontend_dist:/dist
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      target: runtime
+    volumes:
+      - frontend_dist:/usr/share/nginx/html:ro
+    depends_on:
+      frontend-builder:
+        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz | grep -q ok"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  verifier:
+    build:
+      context: .
+      dockerfile: docker/verifier.Dockerfile
+    profiles:
+      - verify
+    environment:
+      APP_BASE_URL: http://nginx
+      API_BASE_URL: http://backend:8080
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_DB: cyclecount
+      PG_USER: cyclecount
+      PG_PASSWORD: cyclecount
+    volumes:
+      - ./verifier:/verifier:ro
+    depends_on:
+      nginx:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+volumes:
+  frontend_dist:

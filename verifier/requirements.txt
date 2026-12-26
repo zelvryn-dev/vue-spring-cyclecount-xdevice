@@ -1,0 +1,4 @@
+playwright==1.49.1 # spdx: Apache-2.0
+pytest==8.3.4 # spdx: MIT
+requests==2.32.3 # spdx: Apache-2.0
+pg8000==1.31.2 # spdx: BSD-3-Clause

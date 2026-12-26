@@ -1,0 +1,854 @@
+{
+  "components": [
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@babel/helper-string-parser",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "7.29.20"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@babel/helper-validator-identifier",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "7.29.20"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@babel/parser",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "7.29.21"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@babel/types",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "7.29.20"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/aix-ppc64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/android-arm",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/android-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/android-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/darwin-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/darwin-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/freebsd-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/freebsd-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-arm",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-ia32",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-loong64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-mips64el",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-ppc64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-riscv64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-s390x",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/linux-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/netbsd-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/netbsd-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/openbsd-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/openbsd-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/sunos-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/win32-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/win32-ia32",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@esbuild/win32-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@jridgewell/sourcemap-codec",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "1.6.0"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-android-arm-eabi",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-android-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-android-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-darwin-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-darwin-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-freebsd-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-freebsd-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-arm-gnueabihf",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-arm-musleabihf",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-arm64-gnu",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-arm64-musl",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-loong64-gnu",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-loong64-musl",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-ppc64-gnu",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-ppc64-musl",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-riscv64-gnu",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-riscv64-musl",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-s390x-gnu",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-x64-gnu",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-linux-x64-musl",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-openbsd-x64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-openharmony-arm64",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-win32-arm64-msvc",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-win32-ia32-msvc",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-win32-x64-gnu",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@rollup/rollup-win32-x64-msvc",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@types/estree",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "1.0.11"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vitejs/plugin-vue",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "5.2.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/compiler-core",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/compiler-dom",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/compiler-sfc",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/compiler-ssr",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/devtools-api",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "6.6.4"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/reactivity",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/runtime-core",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/runtime-dom",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/server-renderer",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "@vue/shared",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "csstype",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.2.4"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "cyclecount-console-frontend",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "1.0.0"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "cyclecount-console-frontend",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package.json",
+      "spdx": "MIT",
+      "version": "1.0.0"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "entities",
+      "raw_license": "BSD-2-Clause",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "BSD-2-Clause",
+      "version": "4.5.0"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "esbuild",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.24.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "estree-walker",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "2.0.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "fsevents",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "2.3.3"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "magic-string",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.30.21"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "nanoid",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.3.20"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "picocolors",
+      "raw_license": "ISC",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "ISC",
+      "version": "1.1.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "pinia",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "2.2.8"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "postcss",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "8.5.35"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "rollup",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "4.71.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "source-map-js",
+      "raw_license": "BSD-3-Clause",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "BSD-3-Clause",
+      "version": "1.3.0"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "vite",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "6.0.3"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "vue",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "3.5.13"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "node",
+      "name": "vue-demi",
+      "raw_license": "MIT",
+      "source_file": "workspace/frontend/package-lock.json",
+      "spdx": "MIT",
+      "version": "0.14.10"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "python",
+      "name": "pg8000",
+      "raw_license": "BSD-3-Clause",
+      "source_file": "verifier/requirements.txt",
+      "spdx": "BSD-3-Clause",
+      "version": "1.31.2"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "python",
+      "name": "playwright",
+      "raw_license": "Apache-2.0",
+      "source_file": "verifier/requirements.txt",
+      "spdx": "Apache-2.0",
+      "version": "1.49.1"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "python",
+      "name": "pytest",
+      "raw_license": "MIT",
+      "source_file": "verifier/requirements.txt",
+      "spdx": "MIT",
+      "version": "8.3.4"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "python",
+      "name": "requests",
+      "raw_license": "Apache-2.0",
+      "source_file": "verifier/requirements.txt",
+      "spdx": "Apache-2.0",
+      "version": "2.32.3"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "repository",
+      "name": "LICENSE",
+      "raw_license": "MIT",
+      "source_file": "LICENSE",
+      "spdx": "MIT",
+      "version": "root"
+    },
+    {
+      "category": "permissive",
+      "ecosystem": "repository",
+      "name": "LICENSE_AND_PROVENANCE.md",
+      "raw_license": "MIT",
+      "source_file": "LICENSE_AND_PROVENANCE.md",
+      "spdx": "MIT",
+      "version": "root"
+    }
+  ],
+  "license_violations": [],
+  "policy": {
+    "blocked_licenses": [
+      "GPL",
+      "AGPL",
+      "SSPL",
+      "unknown_copyleft",
+      "proprietary"
+    ],
+    "fail_on_weak_copyleft": true,
+    "strict_unknown": true
+  },
+  "schema_version": "1.0",
+  "secret_pii_findings": [],
+  "status": "PASS",
+  "summary": {
+    "blocked_license_count": 0,
+    "ecosystems": {
+      "node": 85,
+      "python": 4,
+      "repository": 2
+    },
+    "secret_pii_finding_count": 0,
+    "suppressed_synthetic_pii_count": 0,
+    "total_components": 91,
+    "unknown_license_count": 0,
+    "weak_copyleft_count": 0
+  },
+  "suppressed_synthetic_pii": [],
+  "target": "/opt/clawhunt-build/orders/20884/vue_spring_cyclecount_xdevice",
+  "weak_copyleft_warnings": []
+}

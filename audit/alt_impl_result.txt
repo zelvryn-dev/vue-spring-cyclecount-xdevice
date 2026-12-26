@@ -1,0 +1,159 @@
+[offline-junit] Running mvn -B -o test with --network none...
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.zelvryn:cyclecount >-----------------------
+[INFO] Building Warehouse Cycle Count Console Backend 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ cyclecount ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ cyclecount ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 29 source files with javac [debug parameters release 21] to target/classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ cyclecount ---
+[INFO] skip non existing resourceDirectory /app/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ cyclecount ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ cyclecount ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.zelvryn.cyclecount.CycleCountServiceTest
+WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.885 s -- in com.zelvryn.cyclecount.CycleCountServiceTest
+[INFO] Running com.zelvryn.cyclecount.OfflineSyncServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.293 s -- in com.zelvryn.cyclecount.OfflineSyncServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.417 s
+[INFO] Finished at: 2026-12-26T15:39:25Z
+[INFO] ------------------------------------------------------------------------
+[verifier] Starting stack (project=ch20884)...
+ Volume ch20884_frontend_dist Creating 
+ Network ch20884_default Creating 
+ Volume ch20884_frontend_dist Created 
+ Network ch20884_default Created 
+ Container ch20884-frontend-builder-1 Creating 
+ Container ch20884-postgres-1 Creating 
+ Container ch20884-frontend-builder-1 Created 
+ Container ch20884-postgres-1 Created 
+ Container ch20884-backend-1 Creating 
+ Container ch20884-backend-1 Created 
+ Container ch20884-nginx-1 Creating 
+ Container ch20884-nginx-1 Created 
+ Container ch20884-frontend-builder-1 Starting 
+ Container ch20884-postgres-1 Starting 
+ Container ch20884-frontend-builder-1 Started 
+ Container ch20884-frontend-builder-1 Waiting 
+ Container ch20884-postgres-1 Started 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-backend-1 Starting 
+ Container ch20884-frontend-builder-1 Exited 
+ Container ch20884-backend-1 Started 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-nginx-1 Starting 
+ Container ch20884-nginx-1 Started 
+ Container ch20884-nginx-1 Waiting 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-frontend-builder-1 Waiting 
+ Container ch20884-frontend-builder-1 Exited 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-nginx-1 Healthy 
+ Container ch20884-postgres-1 Running 
+ Container ch20884-backend-1 Running 
+ Container ch20884-nginx-1 Running 
+ Container ch20884-frontend-builder-1 Starting 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-frontend-builder-1 Started 
+ Container ch20884-frontend-builder-1 Waiting 
+ Container ch20884-frontend-builder-1 Exited 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-nginx-1 Waiting 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-nginx-1 Healthy 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-verifier-run-f86b60c54fae Creating 
+ Container ch20884-verifier-run-f86b60c54fae Created 
+[verifier] Flyway seed=202607884 SHA-256: 56e7ef26c522a90f96649d73b128443787f025e85e0977af35ffbcf9f56af7b6
+ Container ch20884-nginx-1 Running 
+ Container ch20884-postgres-1 Running 
+ Container ch20884-backend-1 Running 
+ Container ch20884-frontend-builder-1 Starting 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-frontend-builder-1 Started 
+ Container ch20884-frontend-builder-1 Waiting 
+ Container ch20884-frontend-builder-1 Exited 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-nginx-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-nginx-1 Healthy 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-verifier-run-afd5db7432d1 Creating 
+ Container ch20884-verifier-run-afd5db7432d1 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: /tmp/pytest_cache
+rootdir: /verifier
+collecting ... collected 13 items
+
+test_desktop_regression.py::test_seeded_inventory_counts_and_api_summary PASSED [  7%]
+test_desktop_regression.py::test_desktop_table_keyboard_shortcuts_j_k_enter PASSED [ 15%]
+test_desktop_regression.py::test_desktop_batch_approve_workflow PASSED   [ 23%]
+test_desktop_regression.py::test_desktop_damage_photo_api_metadata_roundtrip PASSED [ 30%]
+test_viewports_playwright.py::test_mobile_and_tablet_cards_zero_overflow[viewport0] PASSED [ 38%]
+test_viewports_playwright.py::test_mobile_and_tablet_cards_zero_overflow[viewport1] PASSED [ 46%]
+test_viewports_playwright.py::test_touch_targets_ge_44px_and_unclipped_action_drawer[viewport0] PASSED [ 53%]
+test_viewports_playwright.py::test_touch_targets_ge_44px_and_unclipped_action_drawer[viewport1] PASSED [ 61%]
+test_viewports_playwright.py::test_mobile_390x844_safe_area_damage_photo_upload PASSED [ 69%]
+test_offline_sync.py::test_sync_api_idempotent_replay_prevents_duplicates PASSED [ 76%]
+test_offline_sync.py::test_sync_api_version_conflict_returns_409_with_server_state PASSED [ 84%]
+test_offline_sync.py::test_offline_draft_survives_reload_and_flushes_to_sync PASSED [ 92%]
+test_offline_sync.py::test_offline_409_conflict_merge_ui_end_to_end PASSED [100%]
+
+============================= 13 passed in 24.50s ==============================
+ALT_IMPL_EXIT_CODE=0

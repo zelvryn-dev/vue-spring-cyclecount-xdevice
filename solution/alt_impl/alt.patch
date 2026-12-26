@@ -1,0 +1,1546 @@
+diff --git a/workspace/backend/src/main/java/com/zelvryn/cyclecount/controller/OfflineSyncController.java b/workspace/backend/src/main/java/com/zelvryn/cyclecount/controller/OfflineSyncController.java
+new file mode 100644
+index 0000000..35a7ad2
+--- /dev/null
++++ b/workspace/backend/src/main/java/com/zelvryn/cyclecount/controller/OfflineSyncController.java
+@@ -0,0 +1,26 @@
++package com.zelvryn.cyclecount.controller;
++
++import com.zelvryn.cyclecount.dto.OfflineMutationRequest;
++import com.zelvryn.cyclecount.dto.OfflineMutationResponse;
++import com.zelvryn.cyclecount.service.OfflineSyncService;
++import jakarta.validation.Valid;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.RequestBody;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++@RequestMapping("/api/counts")
++public class OfflineSyncController {
++
++    private final OfflineSyncService syncService;
++
++    public OfflineSyncController(OfflineSyncService syncService) {
++        this.syncService = syncService;
++    }
++
++    @PostMapping("/sync")
++    public OfflineMutationResponse sync(@Valid @RequestBody OfflineMutationRequest request) {
++        return syncService.applyOfflineMutation(request);
++    }
++}
+diff --git a/workspace/backend/src/main/java/com/zelvryn/cyclecount/dto/OfflineMutationRequest.java b/workspace/backend/src/main/java/com/zelvryn/cyclecount/dto/OfflineMutationRequest.java
+new file mode 100644
+index 0000000..34a99d6
+--- /dev/null
++++ b/workspace/backend/src/main/java/com/zelvryn/cyclecount/dto/OfflineMutationRequest.java
+@@ -0,0 +1,17 @@
++package com.zelvryn.cyclecount.dto;
++
++import com.fasterxml.jackson.annotation.JsonProperty;
++import jakarta.validation.constraints.Min;
++import jakarta.validation.constraints.NotBlank;
++import jakarta.validation.constraints.NotNull;
++import jakarta.validation.constraints.Size;
++
++public record OfflineMutationRequest(
++        @NotBlank @Size(max = 128) @JsonProperty("client_op_id") String clientOpId,
++        @NotNull @JsonProperty("count_item_id") Long countItemId,
++        @NotNull @Min(0) @JsonProperty("counted_qty") Integer countedQty,
++        @Size(max = 500) @JsonProperty("notes") String notes,
++        @NotNull @Min(1) @JsonProperty("expected_version") Integer expectedVersion,
++        @Size(max = 64) @JsonProperty("operator_id") String operatorId
++) {
++}
+diff --git a/workspace/backend/src/main/java/com/zelvryn/cyclecount/dto/OfflineMutationResponse.java b/workspace/backend/src/main/java/com/zelvryn/cyclecount/dto/OfflineMutationResponse.java
+new file mode 100644
+index 0000000..ceb987e
+--- /dev/null
++++ b/workspace/backend/src/main/java/com/zelvryn/cyclecount/dto/OfflineMutationResponse.java
+@@ -0,0 +1,11 @@
++package com.zelvryn.cyclecount.dto;
++
++import com.fasterxml.jackson.annotation.JsonProperty;
++
++public record OfflineMutationResponse(
++        String outcome,
++        boolean replayed,
++        @JsonProperty("client_op_id") String clientOpId,
++        BinCountSummaryDto item
++) {
++}
+diff --git a/workspace/backend/src/main/java/com/zelvryn/cyclecount/repository/OfflineSyncLedgerRepository.java b/workspace/backend/src/main/java/com/zelvryn/cyclecount/repository/OfflineSyncLedgerRepository.java
+new file mode 100644
+index 0000000..6555554
+--- /dev/null
++++ b/workspace/backend/src/main/java/com/zelvryn/cyclecount/repository/OfflineSyncLedgerRepository.java
+@@ -0,0 +1,56 @@
++package com.zelvryn.cyclecount.repository;
++
++import java.util.List;
++import java.util.Optional;
++import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
++import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
++import org.springframework.stereotype.Repository;
++
++@Repository
++public class OfflineSyncLedgerRepository {
++
++    private final NamedParameterJdbcTemplate jdbc;
++
++    public OfflineSyncLedgerRepository(NamedParameterJdbcTemplate jdbc) {
++        this.jdbc = jdbc;
++    }
++
++    public boolean insertUniqueOperation(
++            String clientOpId,
++            long countItemId,
++            int submittedQty,
++            String submittedNotes,
++            int expectedVersion,
++            String operatorId
++    ) {
++        String sql = """
++                INSERT INTO offline_sync_ledger (
++                    client_op_id, count_item_id, submitted_qty,
++                    submitted_notes, expected_version, operator_id
++                )
++                VALUES (
++                    :clientOpId, :countItemId, :submittedQty,
++                    :submittedNotes, :expectedVersion, :operatorId
++                )
++                ON CONFLICT (client_op_id) DO NOTHING
++                """;
++        return jdbc.update(sql, new MapSqlParameterSource()
++                .addValue("clientOpId", clientOpId)
++                .addValue("countItemId", countItemId)
++                .addValue("submittedQty", submittedQty)
++                .addValue("submittedNotes", submittedNotes)
++                .addValue("expectedVersion", expectedVersion)
++                .addValue("operatorId", operatorId)) == 1;
++    }
++
++    public void markAppliedVersion(String clientOpId, int appliedVersion) {
++        String sql = "UPDATE offline_sync_ledger SET applied_version = :v WHERE client_op_id = :op";
++        jdbc.update(sql, new MapSqlParameterSource().addValue("v", appliedVersion).addValue("op", clientOpId));
++    }
++
++    public Optional<Long> lookupItemId(String clientOpId) {
++        String sql = "SELECT count_item_id FROM offline_sync_ledger WHERE client_op_id = :op";
++        List<Long> rows = jdbc.query(sql, new MapSqlParameterSource("op", clientOpId), (rs, n) -> rs.getLong(1));
++        return rows.stream().findFirst();
++    }
++}
+diff --git a/workspace/backend/src/main/java/com/zelvryn/cyclecount/service/OfflineSyncService.java b/workspace/backend/src/main/java/com/zelvryn/cyclecount/service/OfflineSyncService.java
+new file mode 100644
+index 0000000..b070133
+--- /dev/null
++++ b/workspace/backend/src/main/java/com/zelvryn/cyclecount/service/OfflineSyncService.java
+@@ -0,0 +1,66 @@
++package com.zelvryn.cyclecount.service;
++
++import com.zelvryn.cyclecount.dto.BinCountSummaryDto;
++import com.zelvryn.cyclecount.dto.OfflineMutationRequest;
++import com.zelvryn.cyclecount.dto.OfflineMutationResponse;
++import com.zelvryn.cyclecount.repository.CycleCountRepository;
++import com.zelvryn.cyclecount.repository.OfflineSyncLedgerRepository;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Transactional;
++
++@Service
++public class OfflineSyncService {
++
++    private final CycleCountRepository countRepository;
++    private final OfflineSyncLedgerRepository ledgerRepository;
++
++    public OfflineSyncService(
++            CycleCountRepository countRepository,
++            OfflineSyncLedgerRepository ledgerRepository
++    ) {
++        this.countRepository = countRepository;
++        this.ledgerRepository = ledgerRepository;
++    }
++
++    @Transactional
++    public OfflineMutationResponse applyOfflineMutation(OfflineMutationRequest request) {
++        String opId = request.clientOpId().trim();
++        String notes = request.notes() == null ? "" : request.notes().trim();
++        String operator = (request.operatorId() == null || request.operatorId().isBlank())
++                ? "aisle-handheld"
++                : request.operatorId().trim();
++        long itemId = request.countItemId();
++
++        BinCountSummaryDto current = countRepository.findById(itemId)
++                .orElseThrow(() -> new NotFoundException("Cycle count item not found: " + itemId));
++
++        boolean fresh = ledgerRepository.insertUniqueOperation(
++                opId, itemId, request.countedQty(), notes, request.expectedVersion(), operator
++        );
++        if (!fresh) {
++            long recordedItemId = ledgerRepository.lookupItemId(opId).orElse(itemId);
++            BinCountSummaryDto latest = countRepository.findById(recordedItemId).orElse(current);
++            return new OfflineMutationResponse("IDEMPOTENT_REPLAY", true, opId, latest);
++        }
++
++        int updated = countRepository.updateCountOptimistic(
++                itemId, request.countedQty(), notes, operator, request.expectedVersion()
++        );
++        if (updated == 0) {
++            BinCountSummaryDto serverItem = countRepository.findById(itemId).orElse(current);
++            throw new ConflictException(
++                    "Optimistic version mismatch during offline sync",
++                    opId,
++                    request.expectedVersion(),
++                    serverItem,
++                    request.countedQty(),
++                    notes
++            );
++        }
++
++        BinCountSummaryDto updatedItem = countRepository.findById(itemId)
++                .orElseThrow(() -> new NotFoundException("Cycle count item not found: " + itemId));
++        ledgerRepository.markAppliedVersion(opId, updatedItem.version());
++        return new OfflineMutationResponse("APPLIED", false, opId, updatedItem);
++    }
++}
+diff --git a/workspace/backend/src/main/resources/db/migration/V2__offline_sync_log.sql b/workspace/backend/src/main/resources/db/migration/V2__offline_sync_log.sql
+new file mode 100644
+index 0000000..fe8a146
+--- /dev/null
++++ b/workspace/backend/src/main/resources/db/migration/V2__offline_sync_log.sql
+@@ -0,0 +1,15 @@
++-- Alt implementation offline sync ledger with DB-enforced unique client_op_id
++
++CREATE TABLE offline_sync_ledger (
++    id BIGSERIAL PRIMARY KEY,
++    client_op_id VARCHAR(128) NOT NULL UNIQUE,
++    count_item_id BIGINT NOT NULL REFERENCES cycle_count_items(id) ON DELETE CASCADE,
++    submitted_qty INTEGER NOT NULL CHECK (submitted_qty >= 0),
++    submitted_notes TEXT NOT NULL DEFAULT '',
++    expected_version INTEGER NOT NULL CHECK (expected_version >= 1),
++    applied_version INTEGER,
++    operator_id VARCHAR(64) NOT NULL,
++    recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
++);
++
++CREATE INDEX idx_offline_sync_ledger_item_id ON offline_sync_ledger(count_item_id);
+diff --git a/workspace/backend/src/test/java/com/zelvryn/cyclecount/OfflineSyncServiceTest.java b/workspace/backend/src/test/java/com/zelvryn/cyclecount/OfflineSyncServiceTest.java
+new file mode 100644
+index 0000000..420fd47
+--- /dev/null
++++ b/workspace/backend/src/test/java/com/zelvryn/cyclecount/OfflineSyncServiceTest.java
+@@ -0,0 +1,92 @@
++package com.zelvryn.cyclecount;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.mockito.ArgumentMatchers.anyInt;
++import static org.mockito.ArgumentMatchers.anyLong;
++import static org.mockito.ArgumentMatchers.anyString;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
++import com.zelvryn.cyclecount.dto.BinCountSummaryDto;
++import com.zelvryn.cyclecount.dto.OfflineMutationRequest;
++import com.zelvryn.cyclecount.dto.OfflineMutationResponse;
++import com.zelvryn.cyclecount.repository.CycleCountRepository;
++import com.zelvryn.cyclecount.repository.OfflineSyncLedgerRepository;
++import com.zelvryn.cyclecount.service.ConflictException;
++import com.zelvryn.cyclecount.service.OfflineSyncService;
++import java.time.OffsetDateTime;
++import java.util.Optional;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++
++class OfflineSyncServiceTest {
++
++    private CycleCountRepository countRepository;
++    private OfflineSyncLedgerRepository ledgerRepository;
++    private OfflineSyncService service;
++
++    @BeforeEach
++    void setUp() {
++        countRepository = mock(CycleCountRepository.class);
++        ledgerRepository = mock(OfflineSyncLedgerRepository.class);
++        service = new OfflineSyncService(countRepository, ledgerRepository);
++    }
++
++    private BinCountSummaryDto item(int version, Integer countedQty) {
++        return new BinCountSummaryDto(
++                5L, 5L, "A02-R01-L1", "A", "02", "R01", "L1",
++                5L, "SKU-0005", "Ball Bearing M8 Series-12", "BEARINGS", "EA",
++                60, countedQty, countedQty == null ? null : countedQty - 60,
++                countedQty == null ? "PENDING" : "COUNTED", "", version, 0,
++                "aisle-handheld", OffsetDateTime.now()
++        );
++    }
++
++    @Test
++    void freshMutationAppliesAndRecordsVersion() {
++        when(countRepository.findById(5L))
++                .thenReturn(Optional.of(item(1, null)))
++                .thenReturn(Optional.of(item(2, 65)));
++        when(ledgerRepository.insertUniqueOperation("idb-1", 5L, 65, "ok", 1, "aisle-handheld")).thenReturn(true);
++        when(countRepository.updateCountOptimistic(5L, 65, "ok", "aisle-handheld", 1)).thenReturn(1);
++
++        OfflineMutationResponse res = service.applyOfflineMutation(
++                new OfflineMutationRequest("idb-1", 5L, 65, "ok", 1, "aisle-handheld"));
++
++        assertEquals("APPLIED", res.outcome());
++        assertFalse(res.replayed());
++        verify(ledgerRepository).markAppliedVersion("idb-1", 2);
++    }
++
++    @Test
++    void duplicateMutationIsIdempotent() {
++        when(countRepository.findById(5L)).thenReturn(Optional.of(item(2, 65)));
++        when(ledgerRepository.insertUniqueOperation("idb-1", 5L, 65, "ok", 1, "aisle-handheld")).thenReturn(false);
++        when(ledgerRepository.lookupItemId("idb-1")).thenReturn(Optional.of(5L));
++
++        OfflineMutationResponse res = service.applyOfflineMutation(
++                new OfflineMutationRequest("idb-1", 5L, 65, "ok", 1, "aisle-handheld"));
++
++        assertTrue(res.replayed());
++        verify(countRepository, never()).updateCountOptimistic(anyLong(), anyInt(), anyString(), anyString(), anyInt());
++    }
++
++    @Test
++    void versionConflictThrows409Payload() {
++        when(countRepository.findById(5L)).thenReturn(Optional.of(item(4, 80)));
++        when(ledgerRepository.insertUniqueOperation("idb-2", 5L, 65, "stale", 1, "aisle-handheld")).thenReturn(true);
++        when(countRepository.updateCountOptimistic(5L, 65, "stale", "aisle-handheld", 1)).thenReturn(0);
++
++        ConflictException ex = assertThrows(
++                ConflictException.class,
++                () -> service.applyOfflineMutation(new OfflineMutationRequest("idb-2", 5L, 65, "stale", 1, "aisle-handheld"))
++        );
++
++        assertEquals(4, ex.toPayload().get("server_version"));
++    }
++}
+diff --git a/workspace/frontend/src/api/client.js b/workspace/frontend/src/api/client.js
+index 2b82d4d..0694ef4 100644
+--- a/workspace/frontend/src/api/client.js
++++ b/workspace/frontend/src/api/client.js
+@@ -2,9 +2,7 @@ const API_BASE = '/api';
+ 
+ async function parseJsonSafe(response) {
+   const text = await response.text();
+-  if (!text) {
+-    return null;
+-  }
++  if (!text) return null;
+   try {
+     return JSON.parse(text);
+   } catch {
+@@ -44,6 +42,31 @@ export async function updateCount(id, payload) {
+   return data;
+ }
+ 
++export async function postOfflineSync(op) {
++  const response = await fetch(`${API_BASE}/counts/sync`, {
++    method: 'POST',
++    headers: { 'Content-Type': 'application/json' },
++    body: JSON.stringify({
++      client_op_id: op.client_op_id,
++      count_item_id: op.count_item_id,
++      counted_qty: op.counted_qty,
++      notes: op.notes,
++      expected_version: op.expected_version,
++      operator_id: op.operator_id || 'aisle-handheld',
++    }),
++  });
++  const data = await parseJsonSafe(response);
++  if (response.status === 409) {
++    return { status: 409, conflict: true, data };
++  }
++  if (!response.ok) {
++    const err = new Error(data?.message || `Sync error (${response.status})`);
++    err.status = response.status;
++    throw err;
++  }
++  return { status: response.status, conflict: false, data };
++}
++
+ export async function batchApproveCounts(itemIds, approverId = 'supervisor-01') {
+   const response = await fetch(`${API_BASE}/counts/batch-approve`, {
+     method: 'POST',
+diff --git a/workspace/frontend/src/components/AisleCardDeck.vue b/workspace/frontend/src/components/AisleCardDeck.vue
+new file mode 100644
+index 0000000..1c04e3d
+--- /dev/null
++++ b/workspace/frontend/src/components/AisleCardDeck.vue
+@@ -0,0 +1,73 @@
++<script setup>
++defineProps({
++  items: { type: Array, required: true },
++});
++
++const emit = defineEmits(['edit-item', 'open-photo']);
++
++function varianceLabel(item) {
++  if (item.countedQty === null || item.countedQty === undefined) return '-';
++  const d = item.countedQty - item.expectedQty;
++  return d > 0 ? `+${d}` : String(d);
++}
++</script>
++
++<template>
++  <section class="cq-card-deck" aria-label="Responsive bin cards">
++    <article
++      v-for="item in items"
++      :key="item.id"
++      class="aisle-card"
++      :data-bin-code="item.binCode"
++      :data-item-id="item.id"
++    >
++      <div class="aisle-card-head">
++        <div>
++          <div class="aisle-card-title">{{ item.binCode }}</div>
++          <div class="aisle-card-meta">
++            {{ item.zone }}-{{ item.aisle }} {{ item.rack }}-{{ item.level }} &middot; {{ item.skuCode }}
++          </div>
++          <div class="aisle-card-meta">{{ item.skuName }}</div>
++        </div>
++        <div>
++          <span class="status-badge" :class="`status-${item.status}`">{{ item.status }}</span>
++          <span v-if="item.hasPendingDraft" class="queued-pill">Queued</span>
++        </div>
++      </div>
++
++      <div class="aisle-card-stats">
++        <div>
++          <span>Expected</span>
++          <strong>{{ item.expectedQty }} {{ item.uom }}</strong>
++        </div>
++        <div>
++          <span>Counted</span>
++          <strong>{{ item.countedQty === null ? '-' : item.countedQty }}</strong>
++        </div>
++        <div>
++          <span>Delta</span>
++          <strong>{{ varianceLabel(item) }}</strong>
++        </div>
++      </div>
++
++      <div class="aisle-card-buttons">
++        <button
++          type="button"
++          class="btn btn-primary touch-control"
++          :aria-label="`Edit count ${item.binCode}`"
++          @click="emit('edit-item', item)"
++        >
++          Count
++        </button>
++        <button
++          type="button"
++          class="btn touch-control"
++          :aria-label="`Photo ${item.binCode}`"
++          @click="emit('open-photo', item)"
++        >
++          Photo ({{ item.photoCount }})
++        </button>
++      </div>
++    </article>
++  </section>
++</template>
+diff --git a/workspace/frontend/src/components/CountEditModal.vue b/workspace/frontend/src/components/CountEditModal.vue
+index 93f411b..cabb689 100644
+--- a/workspace/frontend/src/components/CountEditModal.vue
++++ b/workspace/frontend/src/components/CountEditModal.vue
+@@ -24,45 +24,30 @@ watch(
+ 
+ function onSubmit() {
+   if (!props.item) return;
+-  emit('save', {
+-    item: props.item,
+-    countedQty: Number(countedQty.value),
+-    notes: notes.value,
+-  });
++  emit('save', { item: props.item, countedQty: Number(countedQty.value), notes: notes.value });
+ }
+ </script>
+ 
+ <template>
+-  <div v-if="item" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Edit Cycle Count">
+-    <div class="modal-card">
++  <div v-if="item" class="modal-backdrop">
++    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Edit Cycle Count">
+       <h2>Count {{ item.binCode }} &middot; {{ item.skuCode }}</h2>
+       <p class="toolbar-subtitle">{{ item.skuName }} (Expected: {{ item.expectedQty }} {{ item.uom }})</p>
+ 
+       <form @submit.prevent="onSubmit">
+         <label class="form-field">
+           <span>Counted Quantity</span>
+-          <input
+-            v-model.number="countedQty"
+-            type="number"
+-            min="0"
+-            required
+-            aria-label="Counted Quantity"
+-          />
++          <input v-model.number="countedQty" type="number" min="0" required aria-label="Counted Quantity" />
+         </label>
+ 
+         <label class="form-field">
+           <span>Notes</span>
+-          <textarea
+-            v-model="notes"
+-            rows="3"
+-            maxlength="500"
+-            aria-label="Count Notes"
+-          />
++          <textarea v-model="notes" rows="3" maxlength="500" aria-label="Count Notes" />
+         </label>
+ 
+         <div class="modal-actions">
+-          <button type="button" class="btn" @click="emit('close')">Cancel</button>
+-          <button type="submit" class="btn btn-primary" :disabled="busy">Save Count</button>
++          <button type="button" class="btn touch-control" @click="emit('close')">Cancel</button>
++          <button type="submit" class="btn btn-primary touch-control" :disabled="busy">Save Count</button>
+         </div>
+       </form>
+     </div>
+diff --git a/workspace/frontend/src/components/MergeConflictSheet.vue b/workspace/frontend/src/components/MergeConflictSheet.vue
+new file mode 100644
+index 0000000..053018d
+--- /dev/null
++++ b/workspace/frontend/src/components/MergeConflictSheet.vue
+@@ -0,0 +1,67 @@
++<script setup>
++import { ref, watch } from 'vue';
++
++const props = defineProps({
++  conflict: { type: Object, default: null },
++  busy: { type: Boolean, default: false },
++});
++
++const emit = defineEmits(['keep-server', 'use-draft']);
++
++const resolvedQty = ref(0);
++const resolvedNotes = ref('');
++
++watch(
++  () => props.conflict,
++  (conflict) => {
++    if (conflict) {
++      resolvedQty.value = conflict.op.counted_qty;
++      resolvedNotes.value = conflict.op.notes || '';
++    }
++  },
++  { immediate: true }
++);
++</script>
++
++<template>
++  <div v-if="conflict" class="modal-backdrop">
++    <div class="modal-card" role="dialog" aria-modal="true" aria-label="409 Conflict Merge">
++      <h2>409 Conflict &middot; {{ conflict.serverItem.binCode }}</h2>
++      <p class="toolbar-subtitle">
++        Expected v{{ conflict.op.expected_version }}, server is now v{{ conflict.serverVersion }}.
++      </p>
++
++      <div class="merge-compare">
++        <div class="merge-box">
++          <h3>Local Draft</h3>
++          <p>Qty: <strong>{{ conflict.op.counted_qty }}</strong></p>
++          <p>{{ conflict.op.notes || '(none)' }}</p>
++        </div>
++        <div class="merge-box">
++          <h3>Server (v{{ conflict.serverVersion }})</h3>
++          <p>Qty: <strong>{{ conflict.serverItem.countedQty }}</strong></p>
++          <p>{{ conflict.serverItem.notes || '(none)' }}</p>
++        </div>
++      </div>
++
++      <label class="form-field">
++        <span>Final Quantity</span>
++        <input v-model.number="resolvedQty" type="number" min="0" aria-label="Final Quantity" />
++      </label>
++
++      <div class="modal-actions">
++        <button type="button" class="btn touch-control" :disabled="busy" @click="emit('keep-server')">
++          Keep Server
++        </button>
++        <button
++          type="button"
++          class="btn btn-primary touch-control"
++          :disabled="busy"
++          @click="emit('use-draft', { countedQty: Number(resolvedQty), notes: resolvedNotes })"
++        >
++          Apply Draft
++        </button>
++      </div>
++    </div>
++  </div>
++</template>
+diff --git a/workspace/frontend/src/components/PhotoUploadModal.vue b/workspace/frontend/src/components/PhotoUploadModal.vue
+index 9f7183e..26615fd 100644
+--- a/workspace/frontend/src/components/PhotoUploadModal.vue
++++ b/workspace/frontend/src/components/PhotoUploadModal.vue
+@@ -32,19 +32,15 @@ function onSubmit() {
+     localError.value = 'Select a damage photo file first.';
+     return;
+   }
+-  emit('upload', {
+-    item: props.item,
+-    file: selectedFile.value,
+-    damageNote: damageNote.value,
+-  });
++  emit('upload', { item: props.item, file: selectedFile.value, damageNote: damageNote.value });
+   selectedFile.value = null;
+   damageNote.value = '';
+ }
+ </script>
+ 
+ <template>
+-  <div v-if="item" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Upload Damage Photo">
+-    <div class="modal-card">
++  <div v-if="item" class="modal-backdrop">
++    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Upload Damage Photo">
+       <h2>Damage Photo &middot; {{ item.binCode }}</h2>
+       <p class="toolbar-subtitle">{{ item.skuCode }} - {{ item.skuName }}</p>
+       <p v-if="localError" class="banner banner-error">{{ localError }}</p>
+@@ -52,12 +48,7 @@ function onSubmit() {
+       <form @submit.prevent="onSubmit">
+         <label class="form-field">
+           <span>Photo File</span>
+-          <input
+-            type="file"
+-            accept="image/*"
+-            aria-label="Damage photo file"
+-            @change="onFileChange"
+-          />
++          <input type="file" accept="image/*" aria-label="Damage photo file" @change="onFileChange" />
+         </label>
+ 
+         <label class="form-field">
+@@ -71,8 +62,8 @@ function onSubmit() {
+         </label>
+ 
+         <div class="modal-actions">
+-          <button type="button" class="btn" @click="emit('close')">Close</button>
+-          <button type="submit" class="btn btn-primary" :disabled="busy">Upload Photo</button>
++          <button type="button" class="btn touch-control" @click="emit('close')">Close</button>
++          <button type="submit" class="btn btn-primary touch-control" :disabled="busy">Upload Photo</button>
+         </div>
+       </form>
+ 
+diff --git a/workspace/frontend/src/components/SyncBanner.vue b/workspace/frontend/src/components/SyncBanner.vue
+new file mode 100644
+index 0000000..8976885
+--- /dev/null
++++ b/workspace/frontend/src/components/SyncBanner.vue
+@@ -0,0 +1,31 @@
++<script setup>
++defineProps({
++  isOnline: { type: Boolean, required: true },
++  pendingCount: { type: Number, required: true },
++  syncing: { type: Boolean, default: false },
++});
++
++const emit = defineEmits(['sync-now']);
++</script>
++
++<template>
++  <section class="sync-banner" aria-label="Offline queue banner">
++    <div>
++      <span class="sync-chip" :class="isOnline ? 'sync-chip-ok' : 'sync-chip-offline'">
++        {{ isOnline ? 'Online' : 'Offline' }}
++      </span>
++      <span v-if="pendingCount > 0"> {{ pendingCount }} pending sync item(s) in IndexedDB</span>
++      <span v-else> Queue empty (synced)</span>
++    </div>
++
++    <button
++      v-if="pendingCount > 0"
++      type="button"
++      class="btn btn-primary touch-control"
++      :disabled="syncing || !isOnline"
++      @click="emit('sync-now')"
++    >
++      {{ syncing ? 'Syncing...' : `Sync Now (${pendingCount})` }}
++    </button>
++  </section>
++</template>
+diff --git a/workspace/frontend/src/main.js b/workspace/frontend/src/main.js
+index 5a9b8dc..de2a768 100644
+--- a/workspace/frontend/src/main.js
++++ b/workspace/frontend/src/main.js
+@@ -3,6 +3,8 @@ import { createPinia } from 'pinia';
+ import App from './App.vue';
+ import './styles/tokens.css';
+ import './styles/desktop.css';
++import './styles/container-cards.css';
++import './styles/container-sheets.css';
+ 
+ const app = createApp(App);
+ app.use(createPinia());
+diff --git a/workspace/frontend/src/stores/cycleCountStore.js b/workspace/frontend/src/stores/cycleCountStore.js
+index 9a89ce2..5339e22 100644
+--- a/workspace/frontend/src/stores/cycleCountStore.js
++++ b/workspace/frontend/src/stores/cycleCountStore.js
+@@ -6,6 +6,12 @@ import {
+   updateCount,
+   uploadItemPhoto,
+ } from '../api/client';
++import { idbLoadCachedSnapshot, idbSaveCachedSnapshot } from '../sync/indexedDbQueue';
++import { useIdbSyncStore } from './idbSyncStore';
++
++function isDisconnected(err) {
++  return !navigator.onLine || (err && err.status === undefined);
++}
+ 
+ export const useCycleCountStore = defineStore('cycleCount', {
+   state: () => ({
+@@ -19,11 +25,7 @@ export const useCycleCountStore = defineStore('cycleCount', {
+       countedCount: 0,
+       approvedCount: 0,
+     },
+-    filters: {
+-      zone: '',
+-      status: '',
+-      q: '',
+-    },
++    filters: { zone: '', status: '', q: '' },
+     loading: false,
+     errorMessage: '',
+     noticeMessage: '',
+@@ -34,7 +36,46 @@ export const useCycleCountStore = defineStore('cycleCount', {
+     itemPhotos: [],
+   }),
+ 
++  getters: {
++    displayItems(state) {
++      const syncStore = useIdbSyncStore();
++      const byId = new Map(syncStore.pendingOps.map((op) => [op.count_item_id, op]));
++      return state.items.map((item) => {
++        const queued = byId.get(item.id);
++        if (!queued) return { ...item, hasPendingDraft: false };
++        return { ...item, countedQty: queued.counted_qty, notes: queued.notes, hasPendingDraft: true };
++      });
++    },
++  },
++
+   actions: {
++    async hydrateFromIndexedDb() {
++      const syncStore = useIdbSyncStore();
++      const [, cached] = await Promise.all([syncStore.hydrateOps(), idbLoadCachedSnapshot()]);
++      if (cached && this.items.length === 0) {
++        this.items = cached.items;
++        this.summary = cached.summary || this.summary;
++        this.total = cached.total || cached.items.length;
++      }
++    },
++
++    syncCallbacks() {
++      return {
++        onItemUpdated: (item) => this.replaceItem(item),
++        onCompleted: () => this.loadCounts(),
++        onNotice: (msg) => { this.noticeMessage = msg; },
++        onError: (msg) => { this.errorMessage = msg; },
++      };
++    },
++
++    setOnlineStatus(online) {
++      const syncStore = useIdbSyncStore();
++      syncStore.isOnline = online;
++      if (online && syncStore.pendingOps.length > 0) {
++        syncStore.flushQueue(this.syncCallbacks());
++      }
++    },
++
+     async loadCounts() {
+       this.loading = true;
+       this.errorMessage = '';
+@@ -49,33 +90,38 @@ export const useCycleCountStore = defineStore('cycleCount', {
+         this.items = res.items;
+         this.total = res.total;
+         this.summary = res.summary;
++        if (!this.filters.zone && !this.filters.status && !this.filters.q) {
++          await idbSaveCachedSnapshot(res.items, res.summary, res.total);
++        }
+         if (this.activeIndex >= this.items.length) {
+           this.activeIndex = Math.max(0, this.items.length - 1);
+         }
+       } catch (err) {
+-        this.errorMessage = err.message || 'Unable to load cycle counts';
++        if (this.items.length > 0) {
++          useIdbSyncStore().isOnline = false;
++          this.noticeMessage = 'Offline mode: showing IndexedDB cached bins.';
++        } else {
++          this.errorMessage = err.message || 'Unable to load cycle counts';
++        }
+       } finally {
+         this.loading = false;
+       }
+     },
+ 
+     toggleSelection(id) {
+-      if (this.selectedIds.includes(id)) {
+-        this.selectedIds = this.selectedIds.filter((itemId) => itemId !== id);
+-      } else {
+-        this.selectedIds = [...this.selectedIds, id];
+-      }
++      this.selectedIds = this.selectedIds.includes(id)
++        ? this.selectedIds.filter((x) => x !== id)
++        : [...this.selectedIds, id];
+     },
+ 
+     moveActive(delta) {
+       if (!this.items.length) return;
+-      const next = Math.min(Math.max(0, this.activeIndex + delta), this.items.length - 1);
+-      this.activeIndex = next;
++      this.activeIndex = Math.min(Math.max(0, this.activeIndex + delta), this.items.length - 1);
+     },
+ 
+     openEditorForActive() {
+-      if (this.items[this.activeIndex]) {
+-        this.editingItem = this.items[this.activeIndex];
++      if (this.displayItems[this.activeIndex]) {
++        this.editingItem = this.displayItems[this.activeIndex];
+       }
+     },
+ 
+@@ -90,16 +136,47 @@ export const useCycleCountStore = defineStore('cycleCount', {
+     },
+ 
+     async saveCount(item, countedQty, notes) {
++      const syncStore = useIdbSyncStore();
+       this.errorMessage = '';
+-      const updated = await updateCount(item.id, {
+-        countedQty: Number(countedQty),
+-        notes,
+-        operatorId: 'desktop-clerk',
+-      });
+-      this.replaceItem(updated);
+-      this.editingItem = null;
+-      this.noticeMessage = `Saved count ${updated.countedQty} for ${updated.binCode} (${updated.skuCode}).`;
+-      await this.loadCounts();
++      if (!syncStore.isOnline || !navigator.onLine) {
++        syncStore.isOnline = false;
++        const op = await syncStore.enqueueDraft(item, countedQty, notes);
++        this.editingItem = null;
++        this.noticeMessage = `Offline draft queued in IndexedDB (${op.counted_qty}) for ${item.binCode}.`;
++        return;
++      }
++      try {
++        const updated = await updateCount(item.id, {
++          countedQty: Number(countedQty),
++          notes,
++          operatorId: 'desktop-clerk',
++        });
++        this.replaceItem(updated);
++        this.editingItem = null;
++        this.noticeMessage = `Saved count ${updated.countedQty} for ${updated.binCode} (${updated.skuCode}).`;
++        await this.loadCounts();
++      } catch (err) {
++        if (isDisconnected(err)) {
++          syncStore.isOnline = false;
++          const op = await syncStore.enqueueDraft(item, countedQty, notes);
++          this.editingItem = null;
++          this.noticeMessage = `Offline draft queued in IndexedDB (${op.counted_qty}) for ${item.binCode}.`;
++          return;
++        }
++        throw err;
++      }
++    },
++
++    flushOfflineQueue() {
++      return useIdbSyncStore().flushQueue(this.syncCallbacks());
++    },
++
++    resolveKeepServer() {
++      return useIdbSyncStore().resolveKeepServer(this.syncCallbacks());
++    },
++
++    resolveUseDraft({ countedQty, notes }) {
++      return useIdbSyncStore().resolveUseDraft({ countedQty, notes, ...this.syncCallbacks() });
+     },
+ 
+     async approveSelected() {
+@@ -141,9 +218,7 @@ export const useCycleCountStore = defineStore('cycleCount', {
+ 
+     replaceItem(updated) {
+       const idx = this.items.findIndex((entry) => entry.id === updated.id);
+-      if (idx >= 0) {
+-        this.items.splice(idx, 1, updated);
+-      }
++      if (idx >= 0) this.items.splice(idx, 1, updated);
+     },
+   },
+ });
+diff --git a/workspace/frontend/src/stores/idbSyncStore.js b/workspace/frontend/src/stores/idbSyncStore.js
+new file mode 100644
+index 0000000..09a98cc
+--- /dev/null
++++ b/workspace/frontend/src/stores/idbSyncStore.js
+@@ -0,0 +1,120 @@
++import { defineStore } from 'pinia';
++import { postOfflineSync } from '../api/client';
++import {
++  createClientOpId,
++  idbLoadQueuedOps,
++  idbRemoveQueuedOp,
++  idbUpsertQueuedOp,
++} from '../sync/indexedDbQueue';
++
++function isDisconnected(err) {
++  return !navigator.onLine || (err && err.status === undefined);
++}
++
++export const useIdbSyncStore = defineStore('idbSync', {
++  state: () => ({
++    isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
++    syncing: false,
++    pendingOps: [],
++    activeConflict: null,
++  }),
++
++  actions: {
++    async hydrateOps() {
++      this.pendingOps = await idbLoadQueuedOps();
++    },
++
++    async enqueueDraft(item, countedQty, notes) {
++      const existing = this.pendingOps.find((op) => op.count_item_id === item.id);
++      const op = {
++        client_op_id: createClientOpId(),
++        count_item_id: item.id,
++        counted_qty: Number(countedQty),
++        notes: notes || '',
++        expected_version: existing ? existing.expected_version : item.version,
++        operator_id: 'aisle-handheld',
++        binCode: item.binCode,
++        skuCode: item.skuCode,
++      };
++      this.pendingOps = await idbUpsertQueuedOp(op);
++      return op;
++    },
++
++    async flushQueue({ onItemUpdated, onCompleted, onNotice, onError }) {
++      if (this.syncing || this.activeConflict || this.pendingOps.length === 0) return;
++      this.syncing = true;
++      let flushed = 0;
++
++      try {
++        for (const op of [...this.pendingOps]) {
++          const res = await postOfflineSync(op);
++          if (res.conflict) {
++            this.activeConflict = {
++              op,
++              serverVersion: res.data.server_version,
++              serverItem: res.data.server_item,
++            };
++            onNotice(`409 Conflict requires merge for ${res.data.server_item.binCode}.`);
++            break;
++          }
++          this.pendingOps = await idbRemoveQueuedOp(op.client_op_id);
++          if (res.data?.item) onItemUpdated(res.data.item);
++          flushed += 1;
++        }
++        if (flushed > 0 && !this.activeConflict) {
++          onNotice(`Synced ${flushed} queued count(s).`);
++          await onCompleted();
++        }
++      } catch (err) {
++        if (isDisconnected(err)) {
++          this.isOnline = false;
++        } else {
++          onError(err.message || 'Offline sync failed');
++        }
++      } finally {
++        this.syncing = false;
++      }
++    },
++
++    async resolveKeepServer({ onItemUpdated, onCompleted, onNotice, onError }) {
++      if (!this.activeConflict) return;
++      const { op, serverItem } = this.activeConflict;
++      this.pendingOps = await idbRemoveQueuedOp(op.client_op_id);
++      onItemUpdated(serverItem);
++      this.activeConflict = null;
++      await this.flushQueue({ onItemUpdated, onCompleted, onNotice, onError });
++    },
++
++    async resolveUseDraft({ countedQty, notes, onItemUpdated, onCompleted, onNotice, onError }) {
++      if (!this.activeConflict) return;
++      const { op, serverVersion, serverItem } = this.activeConflict;
++      this.syncing = true;
++      try {
++        const retryOp = {
++          ...op,
++          client_op_id: createClientOpId(),
++          counted_qty: Number(countedQty),
++          notes: notes ?? op.notes,
++          expected_version: serverVersion,
++        };
++        const res = await postOfflineSync(retryOp);
++        if (res.conflict) {
++          this.activeConflict = {
++            op: retryOp,
++            serverVersion: res.data.server_version,
++            serverItem: res.data.server_item,
++          };
++          return;
++        }
++        this.pendingOps = await idbRemoveQueuedOp(op.client_op_id);
++        if (res.data?.item) onItemUpdated(res.data.item);
++        this.activeConflict = null;
++        onNotice(`Merged and synced ${serverItem.binCode}.`);
++        await onCompleted();
++        await this.flushQueue({ onItemUpdated, onCompleted, onNotice, onError });
++      } finally {
++        this.syncing = false;
++      }
++    },
++  },
++});
+diff --git a/workspace/frontend/src/styles/container-cards.css b/workspace/frontend/src/styles/container-cards.css
+new file mode 100644
+index 0000000..b8cecab
+--- /dev/null
++++ b/workspace/frontend/src/styles/container-cards.css
+@@ -0,0 +1,150 @@
++/* 2nd Valid Implementation: CSS Container Queries for responsive mobile/tablet cards */
++
++.console-viewport-host {
++  container-type: inline-size;
++  container-name: cycle-shell;
++  width: 100%;
++}
++
++.cq-card-deck {
++  display: none;
++}
++
++.touch-control {
++  min-width: 48px;
++  min-height: 46px;
++  padding: 10px 14px;
++  font-size: 14px;
++}
++
++.queued-pill {
++  display: inline-block;
++  padding: 2px 8px;
++  border-radius: 999px;
++  background: #fff4e5;
++  color: var(--warning);
++  font-size: 11px;
++  font-weight: 600;
++}
++
++@container cycle-shell (max-width: 1023px) {
++  .console-shell {
++    min-width: 0;
++    width: 100%;
++    max-width: 100%;
++    padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--safe-area-top, 0px)))
++      12px
++      calc(24px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-bottom, 0px)));
++  }
++
++  .toolbar-header,
++  .filter-bar {
++    flex-direction: column;
++    align-items: stretch;
++    gap: 10px;
++    padding: 12px;
++  }
++
++  .kpi-strip {
++    flex-wrap: wrap;
++    gap: 8px;
++  }
++
++  .filter-controls {
++    flex-direction: column;
++    align-items: stretch;
++    gap: 8px;
++  }
++
++  .filter-controls select,
++  .filter-controls input {
++    width: 100%;
++    min-height: 44px;
++    font-size: 15px;
++  }
++
++  .shortcut-hint,
++  .table-panel {
++    display: none;
++  }
++
++  .cq-card-deck {
++    display: grid;
++    grid-template-columns: minmax(0, 1fr);
++    gap: 12px;
++  }
++
++  .aisle-card {
++    background: var(--bg-card);
++    border: 1px solid var(--border-subtle);
++    border-radius: 10px;
++    padding: 14px;
++    display: flex;
++    flex-direction: column;
++    gap: 10px;
++    min-width: 0;
++  }
++
++  .aisle-card-head {
++    display: flex;
++    justify-content: space-between;
++    align-items: flex-start;
++    gap: 8px;
++  }
++
++  .aisle-card-title {
++    font-size: 16px;
++    font-weight: 700;
++  }
++
++  .aisle-card-meta {
++    color: var(--text-muted);
++    font-size: 12px;
++    margin-top: 2px;
++  }
++
++  .aisle-card-stats {
++    display: grid;
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++    gap: 8px;
++    background: #f8fafc;
++    border-radius: 8px;
++    padding: 8px;
++    font-size: 12px;
++  }
++
++  .aisle-card-stats strong {
++    display: block;
++    font-size: 15px;
++    margin-top: 2px;
++  }
++
++  .aisle-card-buttons {
++    display: grid;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++    gap: 10px;
++  }
++
++  .aisle-card-buttons .btn {
++    min-height: 46px;
++    min-width: 48px;
++    width: 100%;
++  }
++}
++
++@container cycle-shell (min-width: 680px) and (max-width: 1023px) {
++  .cq-card-deck {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++
++  .filter-controls {
++    flex-direction: row;
++    flex-wrap: wrap;
++  }
++
++  .filter-controls select,
++  .filter-controls input {
++    width: auto;
++    flex: 1 1 180px;
++  }
++}
+diff --git a/workspace/frontend/src/styles/container-sheets.css b/workspace/frontend/src/styles/container-sheets.css
+new file mode 100644
+index 0000000..551aa11
+--- /dev/null
++++ b/workspace/frontend/src/styles/container-sheets.css
+@@ -0,0 +1,101 @@
++/* 2nd Valid Implementation: Container-query safe-area sheets, sync banner, and merge grid */
++
++.sync-banner {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  flex-wrap: wrap;
++  gap: 10px;
++  background: var(--bg-card);
++  border: 1px solid var(--border-subtle);
++  border-radius: 8px;
++  padding: 10px 14px;
++  margin-bottom: 12px;
++}
++
++.sync-chip {
++  display: inline-flex;
++  align-items: center;
++  padding: 4px 10px;
++  border-radius: 999px;
++  font-size: 12px;
++  font-weight: 600;
++}
++
++.sync-chip-ok {
++  background: #e6f6ee;
++  color: var(--success);
++}
++
++.sync-chip-offline {
++  background: #fff4e5;
++  color: var(--warning);
++}
++
++.merge-compare {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 10px;
++  margin: 12px 0;
++}
++
++.merge-box {
++  border: 1px solid var(--border-subtle);
++  border-radius: 8px;
++  padding: 10px;
++  background: #f8fafc;
++}
++
++.merge-box h3 {
++  margin: 0 0 6px;
++  font-size: 13px;
++}
++
++.merge-box p {
++  margin: 4px 0;
++  font-size: 13px;
++}
++
++@container cycle-shell (max-width: 1023px) {
++  .modal-backdrop {
++    align-items: flex-end;
++    padding: calc(12px + max(env(safe-area-inset-top, 0px), var(--safe-area-top, 0px)))
++      8px
++      calc(18px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-bottom, 0px)));
++  }
++
++  .modal-card {
++    width: 100%;
++    max-width: 100%;
++    max-height: calc(
++      100dvh - 30px
++      - max(env(safe-area-inset-top, 0px), var(--safe-area-top, 0px))
++      - max(env(safe-area-inset-bottom, 0px), var(--safe-area-bottom, 0px))
++    );
++    overflow-y: auto;
++    border-radius: 14px;
++    padding: 16px 16px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-bottom, 0px)));
++  }
++
++  .form-field input,
++  .form-field textarea {
++    min-height: 44px;
++    font-size: 16px;
++  }
++
++  .modal-actions {
++    display: grid;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++    gap: 10px;
++  }
++
++  .modal-actions .btn {
++    min-height: 46px;
++    min-width: 48px;
++    width: 100%;
++  }
++
++  .merge-compare {
++    grid-template-columns: minmax(0, 1fr);
++  }
++}
+diff --git a/workspace/frontend/src/sync/indexedDbQueue.js b/workspace/frontend/src/sync/indexedDbQueue.js
+new file mode 100644
+index 0000000..622c091
+--- /dev/null
++++ b/workspace/frontend/src/sync/indexedDbQueue.js
+@@ -0,0 +1,93 @@
++/* 2nd Valid Implementation: IndexedDB durable offline queue & cached bin store */
++
++const DB_NAME = 'cyclecount_idb_store_v1';
++const DB_VERSION = 1;
++const OPS_STORE = 'pending_ops';
++const SNAPSHOT_STORE = 'cached_snapshot';
++
++export function createClientOpId() {
++  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
++    return `idb-op-${crypto.randomUUID()}`;
++  }
++  return `idb-op-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
++}
++
++function openDb() {
++  return new Promise((resolve, reject) => {
++    const req = window.indexedDB.open(DB_NAME, DB_VERSION);
++    req.onupgradeneeded = () => {
++      const db = req.result;
++      if (!db.objectStoreNames.contains(OPS_STORE)) {
++        db.createObjectStore(OPS_STORE, { keyPath: 'count_item_id' });
++      }
++      if (!db.objectStoreNames.contains(SNAPSHOT_STORE)) {
++        db.createObjectStore(SNAPSHOT_STORE, { keyPath: 'key' });
++      }
++    };
++    req.onsuccess = () => resolve(req.result);
++    req.onerror = () => reject(req.error);
++  });
++}
++
++function runTx(storeName, mode, operation) {
++  return openDb().then(
++    (db) =>
++      new Promise((resolve, reject) => {
++        const tx = db.transaction(storeName, mode);
++        const store = tx.objectStore(storeName);
++        const request = operation(store);
++        request.onsuccess = () => resolve(request.result);
++        request.onerror = () => reject(request.error);
++        tx.oncomplete = () => db.close();
++        tx.onerror = () => {
++          db.close();
++          reject(tx.error);
++        };
++      })
++  );
++}
++
++export async function idbLoadQueuedOps() {
++  try {
++    const rows = await runTx(OPS_STORE, 'readonly', (store) => store.getAll());
++    return Array.isArray(rows) ? rows : [];
++  } catch {
++    return [];
++  }
++}
++
++export async function idbUpsertQueuedOp(op) {
++  await runTx(OPS_STORE, 'readwrite', (store) => store.put({ ...op }));
++  return idbLoadQueuedOps();
++}
++
++export async function idbRemoveQueuedOp(clientOpId) {
++  const all = await idbLoadQueuedOps();
++  const target = all.find((entry) => entry.client_op_id === clientOpId);
++  if (target) {
++    await runTx(OPS_STORE, 'readwrite', (store) => store.delete(target.count_item_id));
++  }
++  return idbLoadQueuedOps();
++}
++
++export async function idbLoadCachedSnapshot() {
++  try {
++    const row = await runTx(SNAPSHOT_STORE, 'readonly', (store) => store.get('latest'));
++    if (!row || !Array.isArray(row.items)) return null;
++    return row;
++  } catch {
++    return null;
++  }
++}
++
++export async function idbSaveCachedSnapshot(items, summary, total) {
++  try {
++    const plainItems = JSON.parse(JSON.stringify(items));
++    const plainSummary = JSON.parse(JSON.stringify(summary));
++    await runTx(SNAPSHOT_STORE, 'readwrite', (store) =>
++      store.put({ key: 'latest', items: plainItems, summary: plainSummary, total })
++    );
++  } catch {
++    // Ignore storage quota issues
++  }
++}
+diff --git a/workspace/frontend/src/views/CycleCountConsoleView.vue b/workspace/frontend/src/views/CycleCountConsoleView.vue
+index fcc8170..929bb13 100644
+--- a/workspace/frontend/src/views/CycleCountConsoleView.vue
++++ b/workspace/frontend/src/views/CycleCountConsoleView.vue
+@@ -1,12 +1,17 @@
+ <script setup>
+ import { onMounted, onUnmounted, ref } from 'vue';
+ import { useCycleCountStore } from '../stores/cycleCountStore';
++import { useIdbSyncStore } from '../stores/idbSyncStore';
+ import ToolbarHeader from '../components/ToolbarHeader.vue';
++import SyncBanner from '../components/SyncBanner.vue';
+ import DesktopCountTable from '../components/DesktopCountTable.vue';
++import AisleCardDeck from '../components/AisleCardDeck.vue';
+ import CountEditModal from '../components/CountEditModal.vue';
+ import PhotoUploadModal from '../components/PhotoUploadModal.vue';
++import MergeConflictSheet from '../components/MergeConflictSheet.vue';
+ 
+ const store = useCycleCountStore();
++const syncStore = useIdbSyncStore();
+ const saving = ref(false);
+ const uploading = ref(false);
+ 
+@@ -37,6 +42,14 @@ async function onUploadPhoto({ item, file, damageNote }) {
+   }
+ }
+ 
++function handleOnline() {
++  store.setOnlineStatus(true);
++}
++
++function handleOffline() {
++  store.setOnlineStatus(false);
++}
++
+ function onKeyDown(event) {
+   const tag = event.target?.tagName?.toUpperCase();
+   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+@@ -46,15 +59,13 @@ function onKeyDown(event) {
+     }
+     return;
+   }
+-
+-  if (store.editingItem || store.photoItem) {
++  if (store.editingItem || store.photoItem || syncStore.activeConflict) {
+     if (event.key === 'Escape') {
+       store.closeEditor();
+       store.closePhotoModal();
+     }
+     return;
+   }
+-
+   if (event.key === 'j' || event.key === 'J') {
+     event.preventDefault();
+     store.moveActive(1);
+@@ -67,56 +78,83 @@ function onKeyDown(event) {
+   }
+ }
+ 
+-onMounted(() => {
+-  store.loadCounts();
++onMounted(async () => {
++  await store.hydrateFromIndexedDb();
++  await store.loadCounts();
+   window.addEventListener('keydown', onKeyDown);
++  window.addEventListener('online', handleOnline);
++  window.addEventListener('offline', handleOffline);
+ });
+ 
+ onUnmounted(() => {
+   window.removeEventListener('keydown', onKeyDown);
++  window.removeEventListener('online', handleOnline);
++  window.removeEventListener('offline', handleOffline);
+ });
+ </script>
+ 
+ <template>
+-  <main class="console-shell">
+-    <ToolbarHeader
+-      :summary="store.summary"
+-      :filters="store.filters"
+-      :selected-count="store.selectedIds.length"
+-      @filter-change="onFilterChange"
+-      @batch-approve="store.approveSelected"
+-    />
+-
+-    <div v-if="store.noticeMessage" class="banner banner-info" role="status">
+-      {{ store.noticeMessage }}
+-    </div>
+-    <div v-if="store.errorMessage" class="banner banner-error" role="alert">
+-      {{ store.errorMessage }}
+-    </div>
+-
+-    <DesktopCountTable
+-      :items="store.items"
+-      :selected-ids="store.selectedIds"
+-      :active-index="store.activeIndex"
+-      @toggle-select="store.toggleSelection"
+-      @select-active="(idx) => (store.activeIndex = idx)"
+-      @edit-item="store.openEditor"
+-      @open-photo="store.openPhotoModal"
+-    />
+-
+-    <CountEditModal
+-      :item="store.editingItem"
+-      :busy="saving"
+-      @close="store.closeEditor"
+-      @save="onSaveCount"
+-    />
+-
+-    <PhotoUploadModal
+-      :item="store.photoItem"
+-      :photos="store.itemPhotos"
+-      :busy="uploading"
+-      @close="store.closePhotoModal"
+-      @upload="onUploadPhoto"
+-    />
+-  </main>
++  <div class="console-viewport-host">
++    <main class="console-shell">
++      <ToolbarHeader
++        :summary="store.summary"
++        :filters="store.filters"
++        :selected-count="store.selectedIds.length"
++        @filter-change="onFilterChange"
++        @batch-approve="store.approveSelected"
++      />
++
++      <SyncBanner
++        :is-online="syncStore.isOnline"
++        :pending-count="syncStore.pendingOps.length"
++        :syncing="syncStore.syncing"
++        @sync-now="store.flushOfflineQueue"
++      />
++
++      <div v-if="store.noticeMessage" class="banner banner-info" role="status">
++        {{ store.noticeMessage }}
++      </div>
++      <div v-if="store.errorMessage" class="banner banner-error" role="alert">
++        {{ store.errorMessage }}
++      </div>
++
++      <DesktopCountTable
++        :items="store.displayItems"
++        :selected-ids="store.selectedIds"
++        :active-index="store.activeIndex"
++        @toggle-select="store.toggleSelection"
++        @select-active="(idx) => (store.activeIndex = idx)"
++        @edit-item="store.openEditor"
++        @open-photo="store.openPhotoModal"
++      />
++
++      <AisleCardDeck
++        :items="store.displayItems"
++        @edit-item="store.openEditor"
++        @open-photo="store.openPhotoModal"
++      />
++
++      <CountEditModal
++        :item="store.editingItem"
++        :busy="saving"
++        @close="store.closeEditor"
++        @save="onSaveCount"
++      />
++
++      <PhotoUploadModal
++        :item="store.photoItem"
++        :photos="store.itemPhotos"
++        :busy="uploading"
++        @close="store.closePhotoModal"
++        @upload="onUploadPhoto"
++      />
++
++      <MergeConflictSheet
++        :conflict="syncStore.activeConflict"
++        :busy="syncStore.syncing"
++        @keep-server="store.resolveKeepServer"
++        @use-draft="store.resolveUseDraft"
++      />
++    </main>
++  </div>
+ </template>

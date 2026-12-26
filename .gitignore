@@ -1,0 +1,10 @@
+# Build outputs & caches (never commit binary artifacts)
+workspace/backend/target/
+workspace/frontend/node_modules/
+workspace/frontend/dist/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.whl
+.DS_Store
+*.log

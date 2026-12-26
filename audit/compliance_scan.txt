@@ -1,0 +1,21 @@
+HARBOR COMPLIANCE SCAN REPORT
+=============================
+Target: /opt/clawhunt-build/orders/20884/vue_spring_cyclecount_xdevice
+Status: PASS
+Components Scanned: 91
+Blocked License Violations: 0
+Weak Copyleft Warnings: 0
+Unknown / Unresolved Licenses: 0
+Secret / PII Findings: 0
+Suppressed Synthetic PII Matches: 0
+
+[License Violations]
+  None
+
+[Secret & PII Findings]
+  None
+
+[Ecosystem Summary]
+  node: 85
+  python: 4
+  repository: 2

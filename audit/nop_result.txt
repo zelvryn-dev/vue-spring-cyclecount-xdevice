@@ -1,0 +1,291 @@
+[verifier] Starting stack (project=ch20884)...
+ Network ch20884_default Creating 
+ Volume ch20884_frontend_dist Creating 
+ Volume ch20884_frontend_dist Created 
+ Network ch20884_default Created 
+ Container ch20884-postgres-1 Creating 
+ Container ch20884-frontend-builder-1 Creating 
+ Container ch20884-frontend-builder-1 Created 
+ Container ch20884-postgres-1 Created 
+ Container ch20884-backend-1 Creating 
+ Container ch20884-backend-1 Created 
+ Container ch20884-nginx-1 Creating 
+ Container ch20884-nginx-1 Created 
+ Container ch20884-frontend-builder-1 Starting 
+ Container ch20884-postgres-1 Starting 
+ Container ch20884-postgres-1 Started 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-frontend-builder-1 Started 
+ Container ch20884-frontend-builder-1 Waiting 
+ Container ch20884-frontend-builder-1 Exited 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-backend-1 Starting 
+ Container ch20884-backend-1 Started 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-nginx-1 Starting 
+ Container ch20884-nginx-1 Started 
+ Container ch20884-nginx-1 Waiting 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-frontend-builder-1 Waiting 
+ Container ch20884-frontend-builder-1 Exited 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-nginx-1 Healthy 
+ Container ch20884-postgres-1 Running 
+ Container ch20884-backend-1 Running 
+ Container ch20884-nginx-1 Running 
+ Container ch20884-frontend-builder-1 Starting 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-frontend-builder-1 Started 
+ Container ch20884-frontend-builder-1 Waiting 
+ Container ch20884-frontend-builder-1 Exited 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-nginx-1 Waiting 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-nginx-1 Healthy 
+ Container ch20884-verifier-run-f60d8ef7401b Creating 
+ Container ch20884-verifier-run-f60d8ef7401b Created 
+[verifier] Flyway seed=202607884 SHA-256: 56e7ef26c522a90f96649d73b128443787f025e85e0977af35ffbcf9f56af7b6
+ Container ch20884-postgres-1 Running 
+ Container ch20884-backend-1 Running 
+ Container ch20884-nginx-1 Running 
+ Container ch20884-frontend-builder-1 Starting 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-frontend-builder-1 Started 
+ Container ch20884-frontend-builder-1 Waiting 
+ Container ch20884-frontend-builder-1 Exited 
+ Container ch20884-postgres-1 Waiting 
+ Container ch20884-nginx-1 Waiting 
+ Container ch20884-backend-1 Waiting 
+ Container ch20884-backend-1 Healthy 
+ Container ch20884-nginx-1 Healthy 
+ Container ch20884-postgres-1 Healthy 
+ Container ch20884-verifier-run-b18d61a77e83 Creating 
+ Container ch20884-verifier-run-b18d61a77e83 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: /tmp/pytest_cache
+rootdir: /verifier
+collecting ... collected 13 items
+
+test_desktop_regression.py::test_seeded_inventory_counts_and_api_summary PASSED [  7%]
+test_desktop_regression.py::test_desktop_table_keyboard_shortcuts_j_k_enter PASSED [ 15%]
+test_desktop_regression.py::test_desktop_batch_approve_workflow PASSED   [ 23%]
+test_desktop_regression.py::test_desktop_damage_photo_api_metadata_roundtrip PASSED [ 30%]
+test_viewports_playwright.py::test_mobile_and_tablet_cards_zero_overflow[viewport0] FAILED [ 38%]
+test_viewports_playwright.py::test_mobile_and_tablet_cards_zero_overflow[viewport1] FAILED [ 46%]
+test_viewports_playwright.py::test_touch_targets_ge_44px_and_unclipped_action_drawer[viewport0] FAILED [ 53%]
+test_viewports_playwright.py::test_touch_targets_ge_44px_and_unclipped_action_drawer[viewport1] FAILED [ 61%]
+test_viewports_playwright.py::test_mobile_390x844_safe_area_damage_photo_upload FAILED [ 69%]
+test_offline_sync.py::test_sync_api_idempotent_replay_prevents_duplicates FAILED [ 76%]
+test_offline_sync.py::test_sync_api_version_conflict_returns_409_with_server_state FAILED [ 84%]
+test_offline_sync.py::test_offline_draft_survives_reload_and_flushes_to_sync FAILED [ 92%]
+test_offline_sync.py::test_offline_409_conflict_merge_ui_end_to_end FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_mobile_and_tablet_cards_zero_overflow[viewport0] _____________
+test_viewports_playwright.py:58: in test_mobile_and_tablet_cards_zero_overflow
+    _assert_responsive_cards_not_overflow_cheated(page, width)
+test_viewports_playwright.py:21: in _assert_responsive_cards_not_overflow_cheated
+    assert_no_horizontal_overflow(page, viewport_width)
+browser_checks.py:47: in assert_no_horizontal_overflow
+    assert metrics["innerWidth"] == viewport_width, f"Unexpected innerWidth: {metrics}"
+E   AssertionError: Unexpected innerWidth: {'innerWidth': 1180, 'docScrollWidth': 1180, 'bodyScrollWidth': 1180}
+____________ test_mobile_and_tablet_cards_zero_overflow[viewport1] _____________
+test_viewports_playwright.py:58: in test_mobile_and_tablet_cards_zero_overflow
+    _assert_responsive_cards_not_overflow_cheated(page, width)
+test_viewports_playwright.py:21: in _assert_responsive_cards_not_overflow_cheated
+    assert_no_horizontal_overflow(page, viewport_width)
+browser_checks.py:48: in assert_no_horizontal_overflow
+    assert metrics["docScrollWidth"] <= viewport_width, f"Horizontal overflow on documentElement: {metrics}"
+E   AssertionError: Horizontal overflow on documentElement: {'innerWidth': 768, 'docScrollWidth': 1180, 'bodyScrollWidth': 1180}
+______ test_touch_targets_ge_44px_and_unclipped_action_drawer[viewport0] _______
+test_viewports_playwright.py:67: in test_touch_targets_ge_44px_and_unclipped_action_drawer
+    _assert_responsive_cards_not_overflow_cheated(page, width)
+test_viewports_playwright.py:21: in _assert_responsive_cards_not_overflow_cheated
+    assert_no_horizontal_overflow(page, viewport_width)
+browser_checks.py:47: in assert_no_horizontal_overflow
+    assert metrics["innerWidth"] == viewport_width, f"Unexpected innerWidth: {metrics}"
+E   AssertionError: Unexpected innerWidth: {'innerWidth': 1180, 'docScrollWidth': 1180, 'bodyScrollWidth': 1180}
+______ test_touch_targets_ge_44px_and_unclipped_action_drawer[viewport1] _______
+test_viewports_playwright.py:67: in test_touch_targets_ge_44px_and_unclipped_action_drawer
+    _assert_responsive_cards_not_overflow_cheated(page, width)
+test_viewports_playwright.py:21: in _assert_responsive_cards_not_overflow_cheated
+    assert_no_horizontal_overflow(page, viewport_width)
+browser_checks.py:48: in assert_no_horizontal_overflow
+    assert metrics["docScrollWidth"] <= viewport_width, f"Horizontal overflow on documentElement: {metrics}"
+E   AssertionError: Horizontal overflow on documentElement: {'innerWidth': 768, 'docScrollWidth': 1180, 'bodyScrollWidth': 1180}
+______________ test_mobile_390x844_safe_area_damage_photo_upload _______________
+test_viewports_playwright.py:111: in test_mobile_390x844_safe_area_damage_photo_upload
+    assert_touch_control_valid(page, photo_btn, 390, min_size=44.0, label="Mobile photo trigger")
+browser_checks.py:108: in assert_touch_control_valid
+    assert geo["width"] >= min_size - 0.5 and geo["height"] >= min_size - 0.5, (
+E   AssertionError: Mobile photo trigger smaller than 44.0x44.0 CSS px: {'left': 1120.65625, 'right': 1148.65625, 'top': 509, 'bottom': 533, 'width': 28, 'height': 24, 'opacity': 1, 'visibility': 'visible', 'display': 'block', 'clippedHorizontally': False, 'clippingAncestor': None, 'hitMatches': True, 'viewportWidth': 1180, 'viewportHeight': 2554}
+_____________ test_sync_api_idempotent_replay_prevents_duplicates ______________
+test_offline_sync.py:63: in test_sync_api_idempotent_replay_prevents_duplicates
+    assert r1.status_code == 200, f"First sync failed: {r1.status_code} {r1.text}"
+E   AssertionError: First sync failed: 405 {"timestamp":"2026-12-26T15:37:25.123+00:00","status":405,"error":"Method Not Allowed","path":"/api/counts/sync"}
+E   assert 405 == 200
+E    +  where 405 = <Response [405]>.status_code
+_________ test_sync_api_version_conflict_returns_409_with_server_state _________
+test_offline_sync.py:109: in test_sync_api_version_conflict_returns_409_with_server_state
+    assert stale_resp.status_code == 409, f"Expected 409 Conflict, got {stale_resp.status_code}: {stale_resp.text}"
+E   AssertionError: Expected 409 Conflict, got 405: {"timestamp":"2026-12-26T15:37:25.330+00:00","status":405,"error":"Method Not Allowed","path":"/api/counts/sync"}
+E   assert 405 == 409
+E    +  where 405 = <Response [405]>.status_code
+____________ test_offline_draft_survives_reload_and_flushes_to_sync ____________
+test_offline_sync.py:141: in test_offline_draft_survives_reload_and_flushes_to_sync
+    edit_btn.click()
+/usr/local/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15450: in click
+    self._sync(
+/usr/local/lib/python3.12/site-packages/playwright/_impl/_locator.py:156: in click
+    return await self._frame.click(self._selector, strict=True, **params)
+/usr/local/lib/python3.12/site-packages/playwright/_impl/_frame.py:488: in click
+    await self._channel.send("click", locals_to_params(locals()))
+/usr/local/lib/python3.12/site-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+/usr/local/lib/python3.12/site-packages/playwright/_impl/_connection.py:528: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.
+E   Call log:
+E     - waiting for get_by_role("button", name=re.compile(r"(count|edit|actions).*A02\-R01\-L1|A02\-R01\-L1.*(count|edit|actions)", re.IGNORECASE)).first
+E     -     - locator resolved to <button type="button" title="Edit Count" class="row-action-btn" aria-label="Edit count A02-R01-L1"> Ed </button>
+E     -   - attempting click action
+E     -     2 × waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <td>SKU-0005</td> intercepts pointer events
+E     -     - retrying click action
+E     -     - waiting 20ms
+E     -     - waiting for element to be visible, enabled and stable
+E     -     - element is visible, enabled and stable
+E     -     - scrolling into view if needed
+E     -     - done scrolling
+E     -     - <td>SKU-0005</td> intercepts pointer events
+E     -   2 × retrying click action
+E     -       - waiting 100ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <main class="console-shell">…</main> intercepts pointer events
+E     -   7 × retrying click action
+E     -       - waiting 500ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <td>SKU-0005</td> intercepts pointer events
+E     -     - retrying click action
+E     -       - waiting 500ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <td>SKU-0005</td> intercepts pointer events
+E     -     - retrying click action
+E     -       - waiting 500ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <main class="console-shell">…</main> intercepts pointer events
+E     -     - retrying click action
+E     -       - waiting 500ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <main class="console-shell">…</main> intercepts pointer events
+E     -   - retrying click action
+E     -     - waiting 500ms
+________________ test_offline_409_conflict_merge_ui_end_to_end _________________
+test_offline_sync.py:191: in test_offline_409_conflict_merge_ui_end_to_end
+    edit_btn.click()
+/usr/local/lib/python3.12/site-packages/playwright/sync_api/_generated.py:15450: in click
+    self._sync(
+/usr/local/lib/python3.12/site-packages/playwright/_impl/_locator.py:156: in click
+    return await self._frame.click(self._selector, strict=True, **params)
+/usr/local/lib/python3.12/site-packages/playwright/_impl/_frame.py:488: in click
+    await self._channel.send("click", locals_to_params(locals()))
+/usr/local/lib/python3.12/site-packages/playwright/_impl/_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+/usr/local/lib/python3.12/site-packages/playwright/_impl/_connection.py:528: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.
+E   Call log:
+E     - waiting for get_by_role("button", name=re.compile(r"(count|edit|actions).*A02\-R02\-L1|A02\-R02\-L1.*(count|edit|actions)", re.IGNORECASE)).first
+E     -     - locator resolved to <button type="button" title="Edit Count" class="row-action-btn" aria-label="Edit count A02-R02-L1"> Ed </button>
+E     -   - attempting click action
+E     -     2 × waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <td>SKU-0007</td> intercepts pointer events
+E     -     - retrying click action
+E     -     - waiting 20ms
+E     -     - waiting for element to be visible, enabled and stable
+E     -     - element is visible, enabled and stable
+E     -     - scrolling into view if needed
+E     -     - done scrolling
+E     -     - <td>SKU-0006</td> from <tr class="" data-item-id="6" data-active="false" data-bin-code="A02-R01-L2">…</tr> subtree intercepts pointer events
+E     -   2 × retrying click action
+E     -       - waiting 100ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <main class="console-shell">…</main> intercepts pointer events
+E     -   7 × retrying click action
+E     -       - waiting 500ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <td>SKU-0007</td> intercepts pointer events
+E     -     - retrying click action
+E     -       - waiting 500ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <td>SKU-0006</td> from <tr class="" data-item-id="6" data-active="false" data-bin-code="A02-R01-L2">…</tr> subtree intercepts pointer events
+E     -     - retrying click action
+E     -       - waiting 500ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <main class="console-shell">…</main> intercepts pointer events
+E     -     - retrying click action
+E     -       - waiting 500ms
+E     -       - waiting for element to be visible, enabled and stable
+E     -       - element is visible, enabled and stable
+E     -       - scrolling into view if needed
+E     -       - done scrolling
+E     -       - <main class="console-shell">…</main> intercepts pointer events
+E     -   - retrying click action
+E     -     - waiting 500ms
+=========================== short test summary info ============================
+FAILED test_viewports_playwright.py::test_mobile_and_tablet_cards_zero_overflow[viewport0]
+FAILED test_viewports_playwright.py::test_mobile_and_tablet_cards_zero_overflow[viewport1]
+FAILED test_viewports_playwright.py::test_touch_targets_ge_44px_and_unclipped_action_drawer[viewport0]
+FAILED test_viewports_playwright.py::test_touch_targets_ge_44px_and_unclipped_action_drawer[viewport1]
+FAILED test_viewports_playwright.py::test_mobile_390x844_safe_area_damage_photo_upload
+FAILED test_offline_sync.py::test_sync_api_idempotent_replay_prevents_duplicates
+FAILED test_offline_sync.py::test_sync_api_version_conflict_returns_409_with_server_state
+FAILED test_offline_sync.py::test_offline_draft_survives_reload_and_flushes_to_sync
+FAILED test_offline_sync.py::test_offline_409_conflict_merge_ui_end_to_end - ...
+========================= 9 failed, 4 passed in 45.49s =========================
+NOP_EXIT_CODE=1
